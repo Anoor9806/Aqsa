@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الأجهزة والملفات</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --warn: #b45309;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 140px; }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.22);
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.full { width: 100%; }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .alert.ok {
+      background: #f0fdf4;
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+    .toast-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .toast-banner.ok {
+      background: #f0fdf4;
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .app-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .currency-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .curr-btn {
+      padding: 6px 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .curr-btn.active { background: var(--primary); color: #fff; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .filters { grid-template-columns: 1fr; } }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .p-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+    .p-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+    .p-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .p-cat { font-size: 0.78rem; font-weight: 700; color: var(--primary); }
+    .p-price { font-weight: 800; color: var(--text); margin-top: auto; padding-top: 6px; }
+    .load-more-wrap {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.9rem; }
+
+    .stock-item-box { display: flex; align-items: center; gap: 8px; }
+    .stock-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .st-ok { background: #dcfce7; color: var(--ok); }
+    .st-low { background: #fef3c7; color: var(--warn); }
+    .st-out { background: #fee2e2; color: var(--danger); }
+
+    .files-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .files-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .file-type {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+    .ft-pdf { background: #fee2e2; color: #b91c1c; }
+    .ft-excel { background: #dcfce7; color: #15803d; }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 780px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      z-index: 30;
+    }
+
+    @keyframes floatCalc {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .calc-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      animation: floatCalc 2.2s ease-in-out infinite;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.28);
+    }
+    .calc-fab:hover { animation: none; transform: scale(1.05); }
+
+    .dock-tabs { display: flex; flex: 1; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .dock-btn {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .dock-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .switch-btn {
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .switch-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .calc-display {
+      width: 100%;
+      direction: ltr;
+      text-align: left;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-grid button {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .calc-grid .op { background: var(--primary-soft); color: var(--primary); }
+    .calc-grid .eq { background: var(--primary); color: #fff; }
+    .calc-grid .span2 { grid-column: span 2; }
+
+    .calc-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="auth-screen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">E</div>
+      <h1 style="margin:0 0 6px;font-size:1.3rem;">تسجيل الدخول</h1>
+      <p class="muted" style="margin:0 0 16px;">أدخل البريد الإلكتروني وكلمة المرور للمتابعة.</p>
+
+      <form id="auth-form" class="stack">
+        <div>
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="auth-email" required placeholder="name@example.com" />
+        </div>
+        <div>
+          <label>كلمة المرور</label>
+          <input type="password" id="auth-pass" required minlength="6" placeholder="••••••••" />
+        </div>
+        <button type="submit" id="login-submit-btn" class="btn primary full">دخول</button>
+      </form>
+
+      <div class="stack" style="margin-top:10px;">
+        <button type="button" id="request-account-btn" class="btn soft full">طلب تسجيل بريد جديد</button>
+      </div>
+
+      <div id="auth-alert" class="alert hidden"></div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-wrap hidden">
+    <div id="app-banner" class="toast-banner hidden"></div>
+
+    <header class="top-bar">
+      <div>
+        <strong style="font-size:1.05rem;">الأجهزة الكهربائية</strong>
+        <span id="user-email-label" class="muted" style="margin-right:8px;"></span>
+      </div>
+
+      <div class="top-actions">
+        <div class="currency-toggle" aria-label="تبديل العملة">
+          <button type="button" class="curr-btn active" data-curr="USD">$ دولار</button>
+          <button type="button" class="curr-btn" data-curr="IQD">د.ع عراقي</button>
+        </div>
+        <button type="button" id="logout-btn" class="btn">خروج</button>
+      </div>
+    </header>
+
+    <main id="view-products" class="stack">
+      <section class="card">
+        <h2>الأجهزة الكهربائية</h2>
+        <div class="filters">
+          <input type="search" id="search-input" placeholder="ابحث في كل المنتجات: اسم الجهاز، الشركة، النوع، أو المواصفات..." />
+          <select id="filter-category">
+            <option value="ALL">كل الأنواع</option>
+            <option value="شاشة">شاشة</option>
+            <option value="مجمّدة">مجمّدة</option>
+            <option value="سبلت">سبلت</option>
+            <option value="غسالة">غسالة</option>
+            <option value="ثلاجة">ثلاجة</option>
+          </select>
+          <select id="filter-company">
+            <option value="ALL">كل الشركات</option>
+          </select>
+        </div>
+
+        <div id="products-container" class="products-grid"></div>
+        <div id="load-more-wrap" class="load-more-wrap hidden">
+          <span id="products-counter" class="muted"></span>
+          <button type="button" id="load-more-btn" class="btn soft">عرض المزيد</button>
+        </div>
+      </section>
+    </main>
+
+    <section id="view-warehouse" class="two-col hidden">
+      <div class="card">
+        <h2>البضاعة</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>الكمية</th>
+              <th>الحالة</th>
+              <th>ملاحظة</th>
+              <th id="col-del-stock" class="hidden">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>الملفات (PDF و Excel)</h2>
+        <ul id="files-ul" class="files-list"></ul>
+      </div>
+    </section>
+
+    <section id="view-secret-panel" class="stack hidden">
+      <div class="two-col">
+        <div class="card">
+          <h3>توثيق البريد الإلكتروني</h3>
+          <p class="muted" style="margin-top:0;">يظهر هنا المستخدمون المسجلون لتفعيل أو إلغاء توثيق حساباتهم.</p>
+          <ul id="approved-users-ul" class="files-list"></ul>
+        </div>
+
+        <div class="card">
+          <h3>إعدادات سعر الصرف</h3>
+          <form id="rate-form" class="row">
+            <div>
+              <label>سعر صرف الدولار مقابل الدينار العراقي</label>
+              <input type="number" id="rate-input" min="1" step="1" required />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn primary full">حفظ السعر</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>إضافة جهاز كهربائي</h3>
+          <form id="add-product-form" class="stack">
+            <input type="text" id="p-title" placeholder="اسم الجهاز" required />
+            <div class="row">
+              <select id="p-cat">
+                <option value="شاشة">شاشة</option>
+                <option value="مجمّدة">مجمّدة</option>
+                <option value="سبلت">سبلت</option>
+                <option value="غسالة">غسالة</option>
+                <option value="ثلاجة">ثلاجة</option>
+              </select>
+              <input type="text" id="p-company" placeholder="اسم الشركة" required />
+            </div>
+            <input type="number" id="p-price" placeholder="السعر بالدولار (مثال: 500)" min="0" step="any" />
+            <div>
+              <label>صورة الجهاز من الاستديو</label>
+              <input type="file" id="p-photo-file" accept="image/*" required />
+            </div>
+            <textarea id="p-specs" rows="2" placeholder="تفاصيل الجهاز" required></textarea>
+            <button type="submit" class="btn primary">حفظ الجهاز</button>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h3>إضافة بند بضاعة</h3>
+            <form id="add-stock-form" class="stack">
+              <input type="text" id="s-name" placeholder="اسم البضاعة" required />
+              <div class="row">
+                <input type="number" id="s-qty" placeholder="الكمية" min="0" required />
+                <input type="text" id="s-note" placeholder="ملاحظة" />
+              </div>
+              <div>
+                <label>صورة الصنف من الاستديو (اختياري)</label>
+                <input type="file" id="s-photo-file" accept="image/*" />
+              </div>
+              <button type="submit" class="btn primary">إضافة للبضاعة</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>إضافة ملف (PDF أو Excel) من الجهاز</h3>
+            <form id="add-file-form" class="stack">
+              <input type="text" id="f-name" placeholder="اسم الملف" required />
+              <div class="row">
+                <select id="f-kind">
+                  <option value="PDF">PDF</option>
+                  <option value="EXCEL">Excel</option>
+                </select>
+                <input type="file" id="f-file-input" accept=".pdf,.xlsx,.xls,.csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required />
+              </div>
+              <button type="submit" class="btn primary">إضافة الملف</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="bottom-dock">
+      <button type="button" id="open-calc-fab" class="calc-fab" title="الحاسبة">🧮</button>
+
+      <div class="dock-tabs">
+        <button type="button" class="dock-btn active" data-view="view-products">الرئيسية</button>
+        <button type="button" class="dock-btn" data-view="view-warehouse">البضاعة والملفات</button>
+        <button type="button" class="dock-btn hidden" id="secret-tab-btn" data-view="view-secret-panel">الإدارة</button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="calc-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>الحاسبات</strong>
+        <button type="button" id="close-calc-modal" class="btn">إغلاق</button>
+      </div>
+
+      <div class="switch-bar">
+        <button type="button" class="switch-btn active" data-calc="std">آلة حاسبة</button>
+        <button type="button" class="switch-btn" data-calc="ac">حاسبة السبلت</button>
+      </div>
+
+      <div id="calc-std-pane">
+        <input type="text" id="std-screen" class="calc-display" readonly value="0" />
+        <div class="calc-grid" id="std-pad">
+          <button type="button" data-k="C" class="op">C</button>
+          <button type="button" data-k="DEL" class="op">⌫</button>
+          <button type="button" data-k="/" class="op">÷</button>
+          <button type="button" data-k="*" class="op">×</button>
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="-" class="op">−</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="+" class="op">+</button>
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="=" class="eq">=</button>
+          <button type="button" data-k="0" class="span2">0</button>
+          <button type="button" data-k=".">.</button>
+        </div>
+      </div>
+
+      <div id="calc-ac-pane" class="hidden">
+        <form id="ac-calc-form" class="stack">
+          <div class="row">
+            <div>
+              <label>الطول (متر)</label>
+              <input type="number" id="ac-len" step="0.1" min="0.5" required placeholder="5" />
+            </div>
+            <div>
+              <label>العرض (متر)</label>
+              <input type="number" id="ac-wid" step="0.1" min="0.5" required placeholder="4" />
+            </div>
+            <div>
+              <label>الارتفاع (متر)</label>
+              <input type="number" id="ac-hei" step="0.1" min="1.5" value="3" required />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>التعرض للشمس</label>
+              <select id="ac-sun">
+                <option value="1">معتدل</option>
+                <option value="1.15" selected>مشمس</option>
+                <option value="1.25">حرارة مرتفعة / سقف أخير</option>
+              </select>
+            </div>
+            <div>
+              <label>عدد الأشخاص</label>
+              <input type="number" id="ac-people" min="1" max="50" value="3" />
+            </div>
+          </div>
+          <button type="submit" class="btn primary full">احسب الحجم والسبلت</button>
+        </form>
+        <div id="ac-calc-out" class="calc-result hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCGzmyVolLDCLLPSWUTzqQzTWM_wW16krE",
+      authDomain: "aqsa-iq-81531.firebaseapp.com",
+      projectId: "aqsa-iq-81531",
+      storageBucket: "aqsa-iq-81531.firebasestorage.app",
+      messagingSenderId: "71594193974",
+      appId: "1:71594193974:web:3dccd15439d66eb1f59497",
+      measurementId: "G-KZZN6HS85Q"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const PAGE_SIZE = 24;
+    const MAX_FIRESTORE_DOC_CHARS = 700000;
+
+    let currentUser = null;
+    let isOwner = false;
+    let isApprovedUser = false;
+    let currency = "USD";
+    let visibleCount = PAGE_SIZE;
+
+    let state = {
+      rate: 1550,
+      products: [],
+      stock: [],
+      files: [],
+      users: []
+    };
+
+    let unsubscribers = [];
+
+    function clearListeners() {
+      unsubscribers.forEach((fn) => {
+        try { fn(); } catch {}
+      });
+      unsubscribers = [];
+    }
+
+    function makePlaceholderSvg(label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#e2e8f0"/><text x="300" y="205" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#334155">${esc(label)}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    const appBanner = document.getElementById("app-banner");
+    let bannerTimer = null;
+
+    function showBanner(msg, ok = false) {
+      appBanner.textContent = msg;
+      appBanner.className = ok ? "toast-banner ok" : "toast-banner";
+      appBanner.classList.remove("hidden");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        appBanner.classList.add("hidden");
+      }, 4500);
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("تعذر تحميل الصورة"));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length > MAX_FIRESTORE_DOC_CHARS) {
+              reject(new Error("حجم الصورة كبير جدًا بعد الضغط. اختر صورة أصغر."));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readSmallFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الملف"));
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          if (res.length > MAX_FIRESTORE_DOC_CHARS) {
+            reject(new Error("حجم الملف أكبر من الحد المسموح في قاعدة البيانات حاليًا (حوالي 500KB)."));
+            return;
+          }
+          resolve(res);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatPrice(priceUsd) {
+      const val = Number(priceUsd);
+      if (!Number.isFinite(val) || val <= 0) return "";
+      if (currency === "IQD") {
+        const iqd = Math.round(val * state.rate);
+        const formatted = String(iqd).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return `${formatted} د.ع`;
+      }
+      return `${val.toLocaleString("en-US")}$`;
+    }
+
+    document.querySelectorAll(".curr-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currency = btn.dataset.curr;
+        document.querySelectorAll(".curr-btn").forEach((b) => b.classList.toggle("active", b.dataset.curr === currency));
+        renderProducts();
+      });
+    });
+
+    const authScreen = document.getElementById("auth-screen");
+    const appShell = document.getElementById("app-shell");
+    const authAlert = document.getElementById("auth-alert");
+
+    function showAlert(msg, ok = false) {
+      authAlert.textContent = msg;
+      authAlert.className = ok ? "alert ok" : "alert";
+      authAlert.classList.remove("hidden");
+    }
+
+    document.getElementById("request-account-btn").addEventListener("click", async () => {
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-pass").value;
+      if (!email || !pass) {
+        showAlert("يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.");
+        return;
+      }
+      if (pass.length < 6) {
+        showAlert("يجب أن تتكون كلمة المرور من 6 أحرف أو أرقام على الأقل.");
+        return;
+      }
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email.toLowerCase(),
+          role: "viewer",
+          approved: false,
+          createdAt: serverTimestamp()
+        });
+        await signOut(auth);
+        showAlert("تم إرسال طلب التسجيل. لن يُسمح بالدخول حتى يتم توثيق البريد من الإدارة.", true);
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          showAlert("هذا البريد مسجل مسبقًا. جرّب تسجيل الدخول أو تواصل مع الإدارة.");
+        } else if (err.code === "auth/invalid-email") {
+          showAlert("صيغة البريد الإلكتروني غير صحيحة.");
+        } else {
+          showAlert("تعذر إرسال طلب التسجيل: " + (err.message || "خطأ غير متوقع"));
+        }
+      }
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-pass").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+          showAlert("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        } else {
+          showAlert("تعذر تسجيل الدخول: " + (err.message || "خطأ"));
+        }
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      clearListeners();
+
+      if (!user) {
+        currentUser = null;
+        isOwner = false;
+        isApprovedUser = false;
+        appShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = user;
+
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          await signOut(auth);
+          showAlert("حسابك لا يملك ملف صلاحيات في قاعدة البيانات. يرجى طلب التسجيل أولاً.");
+          return;
+        }
+
+        const data = snap.data() || {};
+        isOwner = data.role === "admin";
+        isApprovedUser = data.approved === true;
+
+        if (!isOwner && !isApprovedUser) {
+          await signOut(auth);
+          showAlert("هذا البريد غير موثّق بعد. يرجى انتظار توثيقه من الإدارة.");
+          return;
+        }
+
+        authScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        authAlert.classList.add("hidden");
+        appBanner.classList.add("hidden");
+        visibleCount = PAGE_SIZE;
+
+        document.getElementById("user-email-label").textContent = user.email || "";
+        document.getElementById("secret-tab-btn").classList.toggle("hidden", !isOwner);
+        document.getElementById("col-del-stock").classList.toggle("hidden", !isOwner);
+
+        switchView("view-products");
+        subscribeToData();
+      } catch (err) {
+        await signOut(auth);
+        showAlert("تعذر التحقق من صلاحيات الحساب. تأكد من قواعد Firestore.");
+      }
+    });
+
+    function subscribeToData() {
+      const unsubRate = onSnapshot(doc(db, "settings", "exchange"), (snap) => {
+        if (snap.exists() && Number(snap.data().rate) > 0) {
+          state.rate = Number(snap.data().rate);
+          document.getElementById("rate-input").value = state.rate;
+          renderProducts();
+        }
+      }, (err) => console.error(err));
+
+      const unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
+        state.products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderProducts();
+      }, (err) => console.error(err));
+
+      const unsubStock = onSnapshot(collection(db, "stock"), (snap) => {
+        state.stock = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderStockAndFiles();
+      }, (err) => console.error(err));
+
+      const unsubFiles = onSnapshot(collection(db, "files"), (snap) => {
+        state.files = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderStockAndFiles();
+      }, (err) => console.error(err));
+
+      unsubscribers.push(unsubRate, unsubProducts, unsubStock, unsubFiles);
+
+      if (isOwner) {
+        const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+          state.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          renderApprovedUsers();
+        }, (err) => console.error(err));
+        unsubscribers.push(unsubUsers);
+      }
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      clearListeners();
+      await signOut(auth);
+    });
+
+    document.querySelectorAll(".dock-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function switchView(viewId) {
+      if (viewId === "view-secret-panel" && !isOwner) return;
+      document.getElementById("view-products").classList.toggle("hidden", viewId !== "view-products");
+      document.getElementById("view-warehouse").classList.toggle("hidden", viewId !== "view-warehouse");
+      document.getElementById("view-secret-panel").classList.toggle("hidden", viewId !== "view-secret-panel");
+      document.querySelectorAll(".dock-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewId);
+      });
+    }
+
+    const searchInput = document.getElementById("search-input");
+    const filterCategory = document.getElementById("filter-category");
+    const filterCompany = document.getElementById("filter-company");
+
+    function resetAndRenderProducts() {
+      visibleCount = PAGE_SIZE;
+      renderProducts();
+    }
+
+    searchInput.addEventListener("input", resetAndRenderProducts);
+    filterCategory.addEventListener("change", resetAndRenderProducts);
+    filterCompany.addEventListener("change", resetAndRenderProducts);
+    document.getElementById("load-more-btn").addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      renderProducts();
+    });
+
+    function refreshCompanies() {
+      const prev = filterCompany.value;
+      const companies = [...new Set(state.products.map((p) => p.company).filter(Boolean))].sort();
+      filterCompany.innerHTML = `<option value="ALL">كل الشركات</option>` +
+        companies.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (companies.includes(prev)) filterCompany.value = prev;
+    }
+
+    function renderProducts() {
+      refreshCompanies();
+      const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const cat = filterCategory.value;
+      const comp = filterCompany.value;
+
+      const matched = state.products.filter((p) => {
+        if (cat !== "ALL" && p.category !== cat) return false;
+        if (comp !== "ALL" && p.company !== comp) return false;
+        if (terms.length) {
+          const hay = `${p.title || ""} ${p.category || ""} ${p.company || ""} ${p.specs || ""}`.toLowerCase();
+          return terms.every((t) => hay.includes(t));
+        }
+        return true;
+      });
+
+      const shown = matched.slice(0, visibleCount);
+      const box = document.getElementById("products-container");
+      box.innerHTML = shown.length ? "" : `<p class="muted">لا توجد أجهزة مطابقة.</p>`;
+
+      shown.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "p-card";
+
+        const img = document.createElement("img");
+        img.src = typeof p.photo === "string" && p.photo.startsWith("data:") ? p.photo : makePlaceholderSvg(p.title);
+        img.alt = p.title || "";
+        img.loading = "lazy";
+
+        const body = document.createElement("div");
+        body.className = "p-body";
+
+        const catEl = document.createElement("div");
+        catEl.className = "p-cat";
+        catEl.textContent = `${p.category || ""} • ${p.company || ""}`;
+
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = p.title || "";
+
+        const specsEl = document.createElement("p");
+        specsEl.className = "muted";
+        specsEl.style.margin = "0";
+        specsEl.textContent = p.specs || "";
+
+        body.append(catEl, titleEl, specsEl);
+
+        const priceText = formatPrice(p.priceUsd);
+        if (priceText) {
+          const priceEl = document.createElement("div");
+          priceEl.className = "p-price";
+          priceEl.textContent = `السعر: ${priceText}`;
+          body.appendChild(priceEl);
+        }
+
+        if (isOwner) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn danger";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => {
+            if (!window.confirm(`هل أنت متأكد من حذف الجهاز "${p.title}"؟`)) return;
+            try {
+              await deleteDoc(doc(db, "products", p.id));
+              showBanner("تم حذف الجهاز.", true);
+            } catch {
+              showBanner("تعذر حذف الجهاز.");
+            }
+          });
+          body.appendChild(delBtn);
+        }
+
+        card.append(img, body);
+        box.appendChild(card);
+      });
+
+      const moreWrap = document.getElementById("load-more-wrap");
+      const counter = document.getElementById("products-counter");
+      const moreBtn = document.getElementById("load-more-btn");
+
+      if (matched.length > PAGE_SIZE) {
+        moreWrap.classList.remove("hidden");
+        counter.textContent = `المعروض ${shown.length} من أصل ${matched.length} جهاز`;
+        moreBtn.classList.toggle("hidden", shown.length >= matched.length);
+      } else {
+        moreWrap.classList.add("hidden");
+      }
+    }
+
+    function statusBadge(qty) {
+      const n = Number(qty);
+      if (n <= 0) return `<span class="status-badge st-out">نفد</span>`;
+      if (n <= 5) return `<span class="status-badge st-low">قليل</span>`;
+      return `<span class="status-badge st-ok">متوفر</span>`;
+    }
+
+    function renderStockAndFiles() {
+      const tbody = document.getElementById("stock-tbody");
+      tbody.innerHTML = "";
+      state.stock.forEach((s) => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        const box = document.createElement("div");
+        box.className = "stock-item-box";
+        if (s.photo && s.photo.startsWith("data:image/")) {
+          const im = document.createElement("img");
+          im.className = "stock-thumb";
+          im.src = s.photo;
+          im.alt = s.name || "";
+          box.appendChild(im);
+        }
+        const nm = document.createElement("span");
+        nm.textContent = s.name || "";
+        box.appendChild(nm);
+        tdName.appendChild(box);
+
+        const tdQty = document.createElement("td");
+        tdQty.textContent = String(Number(s.qty || 0));
+
+        const tdSt = document.createElement("td");
+        tdSt.innerHTML = statusBadge(s.qty);
+
+        const tdNote = document.createElement("td");
+        tdNote.textContent = s.note || "-";
+
+        tr.append(tdName, tdQty, tdSt, tdNote);
+
+        if (isOwner) {
+          const tdDel = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn danger";
+          btn.textContent = "حذف";
+          btn.addEventListener("click", async () => {
+            if (!window.confirm(`هل أنت متأكد من حذف الصنف "${s.name}"؟`)) return;
+            try {
+              await deleteDoc(doc(db, "stock", s.id));
+              showBanner("تم حذف الصنف من البضاعة.", true);
+            } catch {
+              showBanner("تعذر حذف الصنف.");
+            }
+          });
+          tdDel.appendChild(btn);
+          tr.appendChild(tdDel);
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      const filesUl = document.getElementById("files-ul");
+      filesUl.innerHTML = "";
+      if (!state.files.length) {
+        filesUl.innerHTML = `<p class="muted">لا توجد ملفات مضافة بعد.</p>`;
+      } else {
+        state.files.forEach((f) => {
+          const li = document.createElement("li");
+          const left = document.createElement("div");
+          const isExcel = f.kind === "EXCEL";
+          const badge = document.createElement("span");
+          badge.className = `file-type ${isExcel ? "ft-excel" : "ft-pdf"}`;
+          badge.textContent = isExcel ? "Excel" : "PDF";
+
+          const a = document.createElement("a");
+          a.href = f.dataUrl;
+          a.download = f.fileName || f.name;
+          a.textContent = f.name;
+          left.append(badge, a);
+          li.appendChild(left);
+
+          if (isOwner) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn danger";
+            delBtn.textContent = "حذف";
+            delBtn.addEventListener("click", async () => {
+              if (!window.confirm(`هل أنت متأكد من حذف الملف "${f.name}"؟`)) return;
+              try {
+                await deleteDoc(doc(db, "files", f.id));
+                showBanner("تم حذف الملف.", true);
+              } catch {
+                showBanner("تعذر حذف الملف.");
+              }
+            });
+            li.appendChild(delBtn);
+          }
+
+          filesUl.appendChild(li);
+        });
+      }
+    }
+
+    function renderApprovedUsers() {
+      if (!isOwner) return;
+      const ul = document.getElementById("approved-users-ul");
+      ul.innerHTML = "";
+      const viewers = state.users.filter((u) => u.role !== "admin");
+
+      if (!viewers.length) {
+        ul.innerHTML = `<p class="muted">لا يوجد مستخدمون مسجلون بعد.</p>`;
+        return;
+      }
+
+      viewers.forEach((u) => {
+        const li = document.createElement("li");
+
+        const box = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = u.email || u.uid;
+        const sub = document.createElement("div");
+        sub.className = "muted";
+        sub.textContent = u.approved ? "موثّق (مشاهدة فقط)" : "بانتظار التوثيق";
+        box.append(strong, sub);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = u.approved ? "btn" : "btn primary";
+        btn.textContent = u.approved ? "إلغاء التوثيق" : "توثيق";
+        btn.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "users", u.uid), { approved: !u.approved });
+            showBanner("تم تحديث حالة توثيق البريد.", true);
+          } catch {
+            showBanner("تعذر تحديث حالة المستخدم.");
+          }
+        });
+
+        li.append(box, btn);
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById("rate-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const val = Number(document.getElementById("rate-input").value);
+      if (val > 0) {
+        try {
+          await setDoc(doc(db, "settings", "exchange"), { rate: val }, { merge: true });
+          showBanner("تم حفظ سعر الصرف.", true);
+        } catch {
+          showBanner("تعذر حفظ سعر الصرف.");
+        }
+      }
+    });
+
+    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const fileInput = document.getElementById("p-photo-file");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      try {
+        const photoData = await compressImageFile(file);
+        await addDoc(collection(db, "products"), {
+          title: document.getElementById("p-title").value.trim(),
+          category: document.getElementById("p-cat").value,
+          company: document.getElementById("p-company").value.trim(),
+          priceUsd: Number(document.getElementById("p-price").value) || 0,
+          photo: photoData,
+          specs: document.getElementById("p-specs").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showBanner("تمت إضافة الجهاز بنجاح.", true);
+      } catch (err) {
+        showBanner(err.message || "تعذر إضافة الجهاز.");
+      }
+    });
+
+    document.getElementById("add-stock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const fileInput = document.getElementById("s-photo-file");
+      const file = fileInput.files && fileInput.files[0];
+
+      try {
+        const photoData = file ? await compressImageFile(file, 400, 0.7) : "";
+        await addDoc(collection(db, "stock"), {
+          name: document.getElementById("s-name").value.trim(),
+          qty: Number(document.getElementById("s-qty").value),
+          note: document.getElementById("s-note").value.trim(),
+          photo: photoData,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showBanner("تمت إضافة البند إلى البضاعة.", true);
+      } catch (err) {
+        showBanner(err.message || "تعذر إضافة البند.");
+      }
+    });
+
+    document.getElementById("add-file-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const fileInput = document.getElementById("f-file-input");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const allowedExts = [".pdf", ".xlsx", ".xls", ".csv"];
+      const lowerName = file.name.toLowerCase();
+      if (!allowedExts.some((ext) => lowerName.endsWith(ext))) {
+        showBanner("يرجى اختيار ملف بصيغة PDF أو Excel فقط.");
+        return;
+      }
+
+      try {
+        const dataUrl = await readSmallFileAsDataUrl(file);
+        await addDoc(collection(db, "files"), {
+          name: document.getElementById("f-name").value.trim(),
+          kind: document.getElementById("f-kind").value,
+          fileName: file.name,
+          dataUrl,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showBanner("تمت إضافة الملف بنجاح.", true);
+      } catch (err) {
+        showBanner(err.message || "تعذر إضافة الملف.");
+      }
+    });
+
+    const calcModal = document.getElementById("calc-modal");
+    document.getElementById("open-calc-fab").addEventListener("click", () => calcModal.classList.remove("hidden"));
+    document.getElementById("close-calc-modal").addEventListener("click", () => calcModal.classList.add("hidden"));
+    calcModal.addEventListener("click", (e) => {
+      if (e.target === calcModal) calcModal.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".switch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.calc;
+        document.querySelectorAll(".switch-btn").forEach((b) => b.classList.toggle("active", b.dataset.calc === mode));
+        document.getElementById("calc-std-pane").classList.toggle("hidden", mode !== "std");
+        document.getElementById("calc-ac-pane").classList.toggle("hidden", mode !== "ac");
+      });
+    });
+
+    const stdScreen = document.getElementById("std-screen");
+    let expr = "";
+    document.getElementById("std-pad").addEventListener("click", (e) => {
+      const k = e.target.dataset.k;
+      if (!k) return;
+      if (k === "C") { expr = ""; stdScreen.value = "0"; }
+      else if (k === "DEL") { expr = expr.slice(0, -1); stdScreen.value = expr || "0"; }
+      else if (k === "=") {
+        const ans = evalSafe(expr);
+        stdScreen.value = ans;
+        expr = ans === "خطأ" ? "" : String(ans);
+      } else {
+        expr += k;
+        stdScreen.value = expr;
+      }
+    });
+
+    function tokenizeCalc(s) {
+      const clean = s.replace(/\s+/g, "");
+      if (!clean || !/^[0-9+\-*/.]+$/.test(clean)) return null;
+
+      const tokens = [];
+      let i = 0;
+
+      while (i < clean.length) {
+        const ch = clean[i];
+        const prev = tokens.length ? tokens[tokens.length - 1] : null;
+        const canBeUnaryMinus = ch === "-" && (prev === null || (typeof prev === "string" && "+-*/".includes(prev)));
+
+        if (/[0-9.]/.test(ch) || canBeUnaryMinus) {
+          let numStr = "";
+          if (canBeUnaryMinus) {
+            numStr += "-";
+            i++;
+          }
+          let dotCount = 0;
+          let digitCount = 0;
+          while (i < clean.length && /[0-9.]/.test(clean[i])) {
+            if (clean[i] === ".") {
+              dotCount++;
+              if (dotCount > 1) return null;
+            } else {
+              digitCount++;
+            }
+            numStr += clean[i];
+            i++;
+          }
+          if (digitCount === 0 || numStr === "-") return null;
+          const n = Number(numStr);
+          if (!Number.isFinite(n)) return null;
+          tokens.push(n);
+        } else if ("+-*/".includes(ch)) {
+          if (prev === null || typeof prev === "string") return null;
+          tokens.push(ch);
+          i++;
+        } else {
+          return null;
+        }
+      }
+
+      if (typeof tokens[tokens.length - 1] === "string") return null;
+      return tokens;
+    }
+
+    function evalSafe(s) {
+      const tokens = tokenizeCalc(s);
+      if (!tokens) return "خطأ";
+      const vals = [], ops = [];
+      const prec = { "+": 1, "-": 1, "*": 2, "/": 2 };
+
+      for (const tk of tokens) {
+        if (typeof tk === "number") vals.push(tk);
+        else {
+          while (ops.length && prec[ops[ops.length - 1]] >= prec[tk]) stepOp(vals, ops.pop());
+          ops.push(tk);
+        }
+      }
+      while (ops.length) stepOp(vals, ops.pop());
+      return vals.length === 1 && Number.isFinite(vals[0]) ? Number(vals[0].toFixed(6)) : "خطأ";
+    }
+
+    function stepOp(vals, op) {
+      const b = vals.pop(), a = vals.pop();
+      if (a === undefined || b === undefined) { vals.push(NaN); return; }
+      if (op === "+") vals.push(a + b);
+      if (op === "-") vals.push(a - b);
+      if (op === "*") vals.push(a * b);
+      if (op === "/") vals.push(b === 0 ? NaN : a / b);
+    }
+
+    document.getElementById("ac-calc-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l = parseFloat(document.getElementById("ac-len").value);
+      const w = parseFloat(document.getElementById("ac-wid").value);
+      const h = parseFloat(document.getElementById("ac-hei").value);
+      const sun = parseFloat(document.getElementById("ac-sun").value);
+      const people = parseInt(document.getElementById("ac-people").value, 10) || 1;
+
+      const area = l * w;
+      const volume = area * h;
+      const heightFactor = h / 3;
+      const btu = Math.round(area * 600 * heightFactor * sun + Math.max(0, people - 2) * 600);
+      const tons = (btu / 12000).toFixed(2);
+
+      const out = document.getElementById("ac-calc-out");
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        <div><strong>المساحة:</strong> ${area.toFixed(2)} م²</div>
+        <div><strong>حجم الغرفة:</strong> ${volume.toFixed(2)} م³</div>
+        <div><strong>القدرة المناسبة للسبلت:</strong> ${btu.toLocaleString()} BTU (${tons} طن)</div>
+      `;
+    });
+  </script>
+</body>
+</html>
